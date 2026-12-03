@@ -52,13 +52,17 @@ function MonEquipe() {
   const [employeSelectionne, setEmployeSelectionne] = useState(null);
 
   useEffect(() => {
+    // Fonction asynchrone pour charger les données de l'équipe depuis le backend
     async function charger() {
       try {
+        // Appelle le service pour récupérer les données de l'équipe du chef connecté
         const data = await getMonEquipe();
         setEquipe(data);
       } catch (err) {
+        // En cas d'erreur, on met à jour l'état pour afficher un message d'erreur
         setErreur(err.response?.data?.message || 'Erreur lors du chargement');
       } finally {
+        // On met à jour l'état pour indiquer que le chargement est terminé
         setChargement(false);
       }
     }
@@ -110,6 +114,7 @@ function MonEquipe() {
               {filtres.map((emp) => (
                 <tr
                   key={emp.id}
+                  //onclick et onKeyDown permettent d'ouvrir la modale avec les informations de l'employé sélectionné
                   onClick={() => setEmployeSelectionne(emp)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') setEmployeSelectionne(emp);

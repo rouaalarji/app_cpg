@@ -58,7 +58,7 @@ N'ajoute ni titre, ni liste à puces : un texte en paragraphes suffit.`;
     console.error('Erreur Groq :', await response.text());
     return 'Synthèse indisponible pour le moment.';
   }
-
+// Récupération du contenu de la réponse de l'API Groq
   const data = await response.json();
   return data.choices?.[0]?.message?.content || 'Synthèse indisponible pour le moment.';
 }

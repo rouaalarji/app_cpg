@@ -4,14 +4,17 @@ import Modal from '../../components/Modal';
 import LayoutEmploye from '../../components/layout/LayoutEmploye';
 
 function MesAbsences() {
+  //  use state pour stocker les absences 
   const [absences, setAbsences] = useState([]);
+  // use state pour stocker l'état de chargement et les erreurs
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
-
+// use state pour stocker l'absence en cours de déclaration, le
   const [absenceEnDeclaration, setAbsenceEnDeclaration] = useState(null);
   const [motif, setMotif] = useState('');
   const [fichier, setFichier] = useState(null);
   const [erreurForm, setErreurForm] = useState('');
+  // use state pour stocker l'état d'envoi du formulaire de déclaration pour éviter les soumissions multiples
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
 
   async function charger() {
@@ -45,7 +48,7 @@ function MesAbsences() {
       const donnees = new FormData();
       donnees.append('motif', motif);
       if (fichier) donnees.append('justificatif', fichier);
-
+// declarerSurExistante() envoie une requête au backend pour déclarer l'absence avec les données du formulaire
       await declarerSurExistante(absenceEnDeclaration.id, donnees);
       setAbsenceEnDeclaration(null);
       charger();

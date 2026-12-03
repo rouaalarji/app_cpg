@@ -94,7 +94,7 @@ async function create(req, res) {
 
     const pieceJustificative = req.file ? `/uploads/justificatifs/${req.file.filename}` : null;
 
-    // Un Chef ou Admin qui fait sa propre demande saute l'étape de validation Chef (il ne peut pas s'auto-valider)
+    // Un Chef  qui fait sa propre demande saute l'étape de validation Chef (il ne peut pas s'auto-valider)
     const statutInitial = (req.utilisateur.role === 'CHEF' || req.utilisateur.role === 'ADMIN') ? 'VALIDE_CHEF' : 'EN_ATTENTE';
 
     const id = await demandeCongeModel.create({
@@ -103,6 +103,7 @@ async function create(req, res) {
 
     // Notifier le chef du service si la demande attend son avis
     if (statutInitial === 'EN_ATTENTE') {
+      // recupérer le chef du service de l'employé
       const service = await serviceModel.getById(rows[0].service_id);
       if (service?.chef_id) {
         const [chefUser] = await db.query('SELECT utilisateur_id FROM employe WHERE id = ?', [service.chef_id]);
@@ -146,14 +147,16 @@ async function annuler(req, res) {
 
 async function validerParChef(req, res) {
   try {
+    // demande pour vérifier que la demande existe et est en attente
     const demande = await demandeCongeModel.getById(req.params.id);
     if (!demande) {
       return res.status(404).json({ message: 'Demande non trouvée' });
     }
     if (demande.statut !== 'EN_ATTENTE') {
+      // Si la demande n'est pas en attente, le chef ne peut pas la valider
       return res.status(400).json({ message: `Impossible de valider : statut actuel = ${demande.statut}` });
     }
-
+   // Récupérer l'identifiant de l'employé du chef connecté pour vérifier qu'il est bien le chef du service de l'employé concerné
     const [rows] = await db.query('SELECT id FROM employe WHERE utilisateur_id = ?', [req.utilisateur.id]);
     if (!rows[0]) {
       return res.status(404).json({ message: 'Profil employé introuvable' });
@@ -169,10 +172,9 @@ async function validerParChef(req, res) {
     if (employeConcerne.service_id !== service.id) {
       return res.status(403).json({ message: "Cette demande ne concerne pas votre service" });
     }
-
+// Valider la demande par le chef
     await demandeCongeModel.validerParChef(req.params.id, chefEmployeId);
-
-    // Notifier l'employé
+    // Notifier l'employé que sa demande a été validée par le chef 
     const [empUser] = await db.query('SELECT utilisateur_id FROM employe WHERE id = ?', [demande.employe_id]);
     if (empUser[0]) {
       await notificationModel.create({

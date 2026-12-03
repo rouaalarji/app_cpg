@@ -154,13 +154,14 @@ async function getMonEquipe(req, res) {
       return res.status(404).json({ message: 'Profil employé introuvable' });
     }
     const monEmployeId = rows[0].id;
-
+// Récupère le service dont l'employé est responsable
     const service = await serviceModel.getServiceParResponsable(monEmployeId);
     if (!service) {
       return res.status(403).json({ message: "Vous n'êtes chef d'aucun service actuellement" });
     }
-
+// Récupère la date du jour ou utilise la date passée en paramètre
     const date = req.query.date || new Date().toISOString().split('T')[0];
+    // Récupère les employés du service avec leur présence pour la date donnée
     const equipe = await employeModel.getByServiceIdAvecPresence(service.id, date, monEmployeId);
     res.json(equipe);
   } catch (err) {

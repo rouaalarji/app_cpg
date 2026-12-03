@@ -142,21 +142,21 @@ async function getStatsChef(req, res) {
        WHERE e.service_id = ? AND p.date = ? AND p.statut = 'PRESENT'`,
       [serviceId, today]
     );
-
+// pour recupérer les absences
     const [[{ absents }]] = await db.query(
       `SELECT COUNT(*) AS absents FROM presence p
        JOIN employe e ON p.employe_id = e.id
        WHERE e.service_id = ? AND p.date = ? AND p.statut = 'ABSENT'`,
       [serviceId, today]
     );
-
+// pour recuperer les retards
     const [[{ retards }]] = await db.query(
       `SELECT COUNT(*) AS retards FROM presence p
        JOIN employe e ON p.employe_id = e.id
        WHERE e.service_id = ? AND p.date = ? AND p.statut = 'RETARD'`,
       [serviceId, today]
     );
-
+// pour recuperer les conges 
     const [[{ enConge }]] = await db.query(
       `SELECT COUNT(*) AS enConge FROM demande_conge dc
        JOIN employe e ON dc.employe_id = e.id
@@ -164,7 +164,7 @@ async function getStatsChef(req, res) {
        AND ? BETWEEN dc.date_debut AND dc.date_fin`,
       [serviceId, today]
     );
-
+// pour recuperer les demandes en attente
     const [[{ demandesEnAttente }]] = await db.query(
       `SELECT COUNT(*) AS demandesEnAttente FROM demande_conge dc
        JOIN employe e ON dc.employe_id = e.id

@@ -3,8 +3,6 @@ import { getMonProfil } from '../../services/employeService';
 import { getSolde } from '../../services/demandeCongeService';
 import api from '../../services/api';
 
-const NOUVEAU = '__nouveau__';
-
 function calculerNbJours(dateDebut, dateFin) {
   if (!dateDebut || !dateFin) return 0;
   const debut = new Date(dateDebut);
@@ -22,7 +20,7 @@ function DemanderConge({ onClose, onSuccess }) {
   const [fichier, setFichier] = useState(null);
 
   const [formData, setFormData] = useState({
-    typeCongeId: '', nouveauTypeNom: '', nouveauTypeJours: '21',
+    typeCongeId: '',
     dateDebut: '', dateFin: '', motif: '', adresseConge: '', telephoneConge: '',
   });
 
@@ -41,7 +39,7 @@ function DemanderConge({ onClose, onSuccess }) {
 
   useEffect(() => {
     async function chargerSolde() {
-      if (!formData.typeCongeId || formData.typeCongeId === NOUVEAU) {
+      if (!formData.typeCongeId) {
         setSolde(null);
         return;
       }
@@ -72,22 +70,8 @@ function DemanderConge({ onClose, onSuccess }) {
 
     setChargement(true);
     try {
-      let typeCongeId = formData.typeCongeId;
-      if (typeCongeId === NOUVEAU) {
-        if (!formData.nouveauTypeNom.trim()) {
-          setErreur('Le nom du type de congé est requis');
-          setChargement(false);
-          return;
-        }
-        const resType = await api.post('/types-conge', {
-          nom: formData.nouveauTypeNom,
-          nbJoursParAn: parseInt(formData.nouveauTypeJours, 10),
-        });
-        typeCongeId = resType.data.id;
-      }
-
       const donnees = new FormData();
-      donnees.append('typeCongeId', typeCongeId);
+      donnees.append('typeCongeId', formData.typeCongeId);
       donnees.append('dateDebut', formData.dateDebut);
       donnees.append('dateFin', formData.dateFin);
       donnees.append('motif', formData.motif);
@@ -171,7 +155,6 @@ function DemanderConge({ onClose, onSuccess }) {
                 {typesConge.map((t) => (
                   <option key={t.id} value={t.id}>{t.nom} ({t.nb_jours_par_an === null ? 'illimité' : `${t.nb_jours_par_an} j/an`})</option>
                 ))}
-                <option value={NOUVEAU}>+ Nouveau type de congé</option>
               </select>
             </div>
 
@@ -179,19 +162,6 @@ function DemanderConge({ onClose, onSuccess }) {
               <div className={`alert py-2 small mb-3 ${nbJours > solde.restant ? 'alert-danger' : 'alert-info'}`}>
                 Solde disponible : <strong>{solde.restant}</strong> jour(s) sur {solde.total}
               </div>
-            )}
-
-            {formData.typeCongeId === NOUVEAU && (
-              <>
-                <div className="mb-3">
-                  <label className="form-label small fw-semibold">Nom du type</label>
-                  <input type="text" name="nouveauTypeNom" value={formData.nouveauTypeNom} onChange={handleChange} required className="form-control" />
-                </div>
-                <div className="mb-3">
-                  <label className="form-label small fw-semibold">Jours par an</label>
-                  <input type="number" name="nouveauTypeJours" value={formData.nouveauTypeJours} onChange={handleChange} required className="form-control" />
-                </div>
-              </>
             )}
 
             <div className="row">

@@ -49,11 +49,13 @@ function MonProfil() {
   const [erreurMdp, setErreurMdp] = useState('');
   const [succesMdp, setSuccesMdp] = useState('');
   const [chargementMdp, setChargementMdp] = useState(false);
-
+// recupère les données du profil de l'employé connecté depuis le backend
   useEffect(() => {
     async function charger() {
       try {
+        // Appelle le service pour récupérer les données du profil
         const data = await getMonProfil();
+        // Met à jour l'état avec les données récupérées
         setProfil(data);
       } catch (err) {
         setErreur(err.response?.data?.message || 'Impossible de charger le profil');
@@ -66,7 +68,9 @@ function MonProfil() {
 // Exécutée à la soumission du formulaire de mot de passe
 
   async function handleChangerMdp(e) {
+    //e.preventDefault() empêche le rechargement de la page lors de la soumission du formulaire
     e.preventDefault();
+    // Réinitialise les messages d'erreur et de succès
     setErreurMdp('');
     setSuccesMdp('');
 

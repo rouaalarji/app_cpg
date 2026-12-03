@@ -8,10 +8,10 @@ router.use(verifierToken);
 
 router.get('/', autoriserRoles('RH', 'ADMIN'), demandeCongeController.getAll);
 router.get('/mes-demandes', demandeCongeController.getMesDemandes);
-router.get('/resume-personnel', demandeCongeController.getResumePersonnel);   // déplacée ici
+router.get('/resume-personnel', demandeCongeController.getResumePersonnel);   
 router.get('/solde/:typeCongeId', demandeCongeController.getSolde);
 router.get('/mon-equipe', autoriserRoles('CHEF'), demandeCongeController.getMonEquipe);
-router.get('/:id', demandeCongeController.getById);                           // toujours après les routes fixes
+router.get('/:id', demandeCongeController.getById);                        
 router.post('/', upload.single('pieceJustificative'), demandeCongeController.create);
 router.patch('/:id/valider-chef', autoriserRoles('CHEF'), demandeCongeController.validerParChef);
 router.patch('/:id/valider-rh', autoriserRoles('RH'), demandeCongeController.validerParRh);

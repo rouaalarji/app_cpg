@@ -6,7 +6,7 @@ function ValidationCongesChef() {
   const [demandes, setDemandes] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
-
+// Fonction pour charger les demandes de congé de l'équipe du chef connecté
   async function charger() {
     try {
       const res = await api.get('/demandes-conge/mon-equipe');
@@ -21,21 +21,24 @@ function ValidationCongesChef() {
   useEffect(() => {
     charger();
   }, []);
-
+// Fonction pour valider une demande de congé
   async function handleValider(id) {
+    // Demande de confirmation avant de valider la demande
     if (!window.confirm('Valider cette demande (1er niveau) ?')) return;
     try {
+      // Appelle l'API pour valider la demande de congé
       await api.patch(`/demandes-conge/${id}/valider-chef`);
       charger();
     } catch (err) {
       alert(err.response?.data?.message || 'Erreur');
     }
   }
-
+// Fonction pour refuser une demande de congé
   async function handleRefuser(id) {
     const commentaire = window.prompt('Motif du refus :');
     if (!commentaire?.trim()) return alert('Motif obligatoire');
     try {
+      // patch est utilisé pour mettre à jour partiellement la ressource, ici pour refuser la demande de congé avec un commentaire
       await api.patch(`/demandes-conge/${id}/refuser`, { commentaire });
       charger();
     } catch (err) {
@@ -66,6 +69,7 @@ function ValidationCongesChef() {
             </thead>
             <tbody>
               {demandes.map((d) => (
+                // d est un objet représentant une demande de congé
                 <tr key={d.id}>
                   <td>{d.employe_prenom} {d.employe_nom}</td>
                   <td>{d.date_debut} → {d.date_fin}</td>
